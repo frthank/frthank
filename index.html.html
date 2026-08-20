@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>個人化狀態評估與諮詢</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; }
+    body { background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+    .form-card { background: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); width: 100%; max-width: 560px; }
+    .form-title { text-align: center; font-size: 22px; font-weight: bold; color: #2b2d42; margin-bottom: 20px; }
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; font-size: 15px; font-weight: 600; color: #333; margin-bottom: 8px; }
+    .required { color: #e63946; }
+    .form-input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; }
+    .form-input:focus { outline: none; border-color: #2a9d8f; }
+    
+    /* 分類標題與勾選框 */
+    .category-title { font-size: 16px; font-weight: bold; color: #2a9d8f; margin: 15px 0 10px 0; border-bottom: 2px solid #e9ecef; padding-bottom: 5px; }
+    .checkbox-list { display: flex; flex-direction: column; gap: 8px; }
+    .checkbox-item { display: flex; align-items: center; background: #f8f9fa; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+    .checkbox-item input { margin-right: 10px; transform: scale(1.2); }
+    
+    .action-btn { width: 100%; padding: 14px; background-color: #2a9d8f; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+    .action-btn:hover { background-color: #218377; }
+
+    /* 結果與建議區塊 */
+    .result-box { display: none; margin-top: 25px; padding: 20px; background-color: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 10px; }
+    .result-title { font-size: 18px; font-weight: bold; color: #2e7d32; margin-bottom: 10px; }
+    .result-content { font-size: 14px; color: #333; line-height: 1.6; }
+    .plan-item { margin-top: 12px; padding: 12px; background-color: #ffffff; border-left: 4px solid #2a9d8f; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.03); }
+    .product-tag { display: inline-block; background-color: #e2f0d9; color: #2e7d32; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 13px; margin-top: 6px; margin-right: 4px; }
+  </style>
+</head>
+<body>
+
+<div class="form-card">
+  <div class="form-title">個人化狀態評估與建議</div>
+  <form id="evalForm">
+    
+    <!-- 基礎聯絡資料 -->
+    <div class="form-group">
+      <label class="form-label" for="name">姓名 <span class="required">*</span></label>
+      <input type="text" id="name" class="form-input" placeholder="請輸入姓名" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="phone">電話 <span class="required">*</span></label>
+      <input type="tel" id="phone" class="form-input" placeholder="例如：0912345678" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="social">LINE 或 IG 帳號 <span class="required">*</span></label>
+      <input type="text" id="social" class="form-input" placeholder="請填寫 ID" required>
+    </div>
+
+    <!-- 評估勾選項 -->
+    <div class="form-group">
+      <label class="form-label">請勾選您符合的現況（可複選）：</label>
+      
+      <div class="category-title">🌿 健康調理</div>
+      <div class="checkbox-list">
+        <label class="checkbox-item"><input type="checkbox" name="cond_h" value="經常覺得精神不濟、疲倦體力不足"> 經常覺得精神不濟、疲倦體力不足</label>
+        <label class="checkbox-item"><input type="checkbox" name="cond_h" value="睡眠品質較差、不易入睡"> 睡眠品質較差、不易入睡</label>
+        <label class="checkbox-item"><input type="checkbox" name="cond_h" value="排便不順暢或消化機能較弱"> 排便不順暢或消化機能較弱</label>
+      </div>
+
+      <div class="category-title">🔥 增肌減脂</div>
+      <div class="checkbox-list">
+        <label class="checkbox-item"><input type="checkbox" name="cond_s" value="代謝變慢，體重/體脂難以下降"> 代謝變慢，體重/體脂難以下降</label>
+        <label class="checkbox-item"><input type="checkbox" name="cond_s" value="想精準提升肌肉量、雕塑結實體態"> 想精準提升肌肉量、雕塑結實體態</label>
+        <label class="checkbox-item"><input type="checkbox" name="cond_s" value="試過多種減重方式容易反彈復胖"> 試過多種減重方式容易反彈復胖</label>
+      </div>
+
+      <div class="category-title">✨ 美容保養</div>
+      <div class="checkbox-list">
+        <label class="checkbox-item"><input type="checkbox" name="cond_b" value="肌膚容易乾燥、暗沉缺乏光澤"> 肌膚容易乾燥、暗沉缺乏光澤</label>
+        <label class="checkbox-item"><input type="checkbox" name="cond_b" value="覺得肌膚彈性下降、出現細紋"> 覺得肌膚彈性下降、出現細紋</label>
+        <label class="checkbox-item"><input type="checkbox" name="cond_b" value="換季或環境變化時肌膚狀況不穩定"> 換季或環境變化時肌膚狀況不穩定</label>
+      </div>
+
+      <div class="category-title">💼 事業發展</div>
+      <div class="checkbox-list">
+        <label class="checkbox-item"><input type="checkbox" name="cond_w" value="尋求斜槓兼職或額外收入管道"> 尋求斜槓兼職或額外收入管道</label>
+        <label class="checkbox-item"><input type="checkbox" name="cond_w" value="對健康/美容產業創業有高度興趣"> 對健康/美容產業創業有高度興趣</label>
+        <label class="checkbox-item"><input type="checkbox" name="cond_w" value="想了解低成本且具彈性的合作模式"> 想了解低成本且具彈性的合作模式</label>
+      </div>
+    </div>
+
+    <button type="button" class="action-btn" onclick="calculateResult()">產生評估報告與建議方案</button>
+
+    <!-- 結果展現區塊 -->
+    <div id="resultBox" class="result-box">
+      <div class="result-title" id="resultName">評估報告</div>
+      <div class="result-content" id="resultDetails"></div>
+      <button type="button" class="action-btn" id="submitBtn" onclick="submitToGoogleForm()" style="background-color: #2b2d42; margin-top: 15px;">確認送出資料由專人為您服務</button>
+    </div>
+
+  </form>
+</div>
+
+<!-- 背景發送用的隱藏 iframe -->
+<iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+
+<script>
+  function calculateResult() {
+    const name = document.getElementById('name').value;
+    const phone = document.getElementById('phone').value;
+    const social = document.getElementById('social').value;
+
+    if(!name || !phone || !social) {
+      alert('請先完整填寫姓名、電話與社群帳號！');
+      return;
+    }
+
+    const allChecked = document.querySelectorAll('input[type="checkbox"]:checked');
+    if(allChecked.length === 0) {
+      alert('請至少勾選一個狀況選項，以便系統為您計算結果！');
+      return;
+    }
+
+    let selectedValues = Array.from(allChecked).map(box => box.value);
+
+    let planHTML = `<p>親愛的 <b>${name}</b> 您好，根據您勾選的具體個人狀況，系統為您比對出以下精準建議與方案：</p>`;
+
+    // --- 🌿 健康調理 ---
+    if(selectedValues.includes('經常覺得精神不濟、疲倦體力不足')) {
+      planHTML += `
+        <div class="plan-item">
+          <b>【精神與體力充沛建議】</b><br>
+          針對精神不濟與疲倦，建議補充雙蛋白（乳清蛋白+大豆蛋白）與綜合維生素礦物質，搭配微循環精華，快速滋補強身、提升精神旺盛度。<br>
+          <span class="product-tag">💡 精準推薦：鑽石能量飲</span>
+          <span class="product-tag">Diamond Power</span>
+          <span class="product-tag">活力藍藻錠PLUS</span>
+        </div>`;
+    }
+    if(selectedValues.includes('睡眠品質較差、不易入睡')) {
+      planHTML += `
+        <div class="plan-item">
+          <b>【睡眠與夜間修復建議】</b><br>
+          針對睡眠品質較差，建議透過夜間緩釋因子輔助放鬆，並搭配 Q10 促進循環與夜間修復。<br>
+          <span class="product-tag">💡 精準推薦：夜肽美超燃順暢緩釋肽</span>
+          <span class="product-tag">好安芯Q10紅麴膠囊</span>
+        </div>`;
+    }
+    if(selectedValues.includes('排便不順暢或消化機能較弱')) {
+      planHTML += `
+        <div class="plan-item">
+          <b>【消化機能與順暢建議】</b><br>
+          針對排便不順與消化較弱，建議補充多菌株益生菌調整菌群，並搭配高纖綜合酵素使排便通暢。<br>
+          <span class="product-tag">💡 精準推薦：120舒暢源酵素</span>
+          <span class="product-tag">DL12益生菌</span>
+        </div>`;
+    }
+
+    // --- 🔥 增肌減脂 ---
+    if(selectedValues.includes('代謝變慢，體重/體脂難以下降')) {
+      planHTML += `
+        <div class="plan-item">
+          <b>【代謝提升與餐前阻隔建議】</b><br>
+          針對代謝變慢與體脂難降，建議以高纖優質蛋白「鑽石能量飲」增加飽足感，搭配 Diamond Power 啟動基礎代謝率，並以酵素幫助順暢清空。<br>
+          <span class="product-tag">💡 精準推薦：鑽石能量飲</span>
+          <span class="product-tag">120舒暢源酵素</span>
+          <span class="product-tag">Diamond Power</span>
+          <span class="product-tag">荒醣纖纖飲</span>
+        </div>`;
+    }
+    if(selectedValues.includes('想精準提升肌肉量、雕塑結實體態')) {
+      planHTML += `
+        <div class="plan-item">
+          <b>【增肌體態雕塑建議】</b><br>
+          針對提升肌肉量與體態雕塑，建議補充含乳清蛋白、大豆蛋白與支鏈胺基酸（BCAA）的「鑽石能量飲」提供優質肌肉建構原料，配合 Diamond Power 提升運動表現與酵素吸收促進。<br>
+          <span class="product-tag">💡 精準推薦：鑽石能量飲</span>
+          <span class="product-tag">Diamond Power</span>
+          <span class="product-tag">120舒暢源酵素</span>
+          <span class="product-tag">活力藍藻錠PLUS</span>
+        </div>`;
+    }
+    if(selectedValues.includes('試過多種減重方式容易反彈復胖')) {
+      planHTML += `
+        <div class="plan-item">
+          <b>【突破停滯與防復胖建議】</b><br>
+          針對多種減重易反彈，建議以鑽石能量飲作為低負擔營養補充，結合細胞能量與綜合酵素進行全天候循環重置，搭配夜間緩釋持續代謝。<br>
+          <span class="product-tag">💡 精準推薦：鑽石能量飲</span>
+          <span class="product-tag">Diamond Power</span>
+          <span class="product-tag">120舒暢源酵素</span>
+          <span class="product-tag">夜肽美超燃順暢緩釋肽</span>
+        </div>`;
+    }
+
+    // --- ✨ 美容保養 ---
+    if(selectedValues.includes('肌膚容易乾燥、暗沉缺乏光澤')) {
+      planHTML += `
+        <div class="plan-item">
+          <b>【深度滋潤與水潤透亮建議】</b><br>
+          針對肌膚乾燥暗沉，建議補足游離型玻尿酸深層鎖水，搭配高濃度維生素C促進亮白。<br>
+          <span class="product-tag">💡 精準推薦：水潤清晰膠囊</span>
+          <span class="product-tag">DR. VITAMIN C1000mg+Zn 發泡錠</span>
+        </div>`;
+    }
+    if(selectedValues.includes('覺得肌膚彈性下降、出現細紋')) {
+      planHTML += `
+        <div class="plan-item">
+          <b>【彈性提升與緊緻抗痕建議】</b><br>
+          針對彈性下降與細紋，建議以高濃縮膠原機能飲快速充彈，並配合頂級蜂膠提升抗氧化防護力。<br>
+          <span class="product-tag">💡 精準推薦：嬌滴滴膠原快充機能飲</span>
+          <span class="product-tag">頂級巴西綠蜂膠</span>
+        </div>`;
+    }
+    if(selectedValues.includes('換季或環境變化時肌膚狀況不穩定')) {
+      planHTML += `
+        <div class="plan-item">
+          <b>【肌膚防禦與穩定調理建議】</b><br>
+          針對換季敏感與膚質不穩定，建議補充維生素C與鋅強化皮膚屏障，並透過蜂膠提升內在穩定度。<br>
+          <span class="product-tag">💡 精準推薦：DR. VITAMIN C1000mg+Zn 發泡錠</span>
+          <span class="product-tag">頂級巴西綠蜂膠</span>
+        </div>`;
+    }
+
+    // --- 💼 事業發展 ---
+    if(selectedValues.some(val => val.includes('斜槓') || val.includes('創業') || val.includes('合作'))) {
+      planHTML += `
+        <div class="plan-item">
+          <b>【事業發展與創業諮詢】</b><br>
+          專人將根據您的意向（斜槓/創業/輕資產合作），為您安排 1對1 專屬說明，深入了解大健康與美容市場優勢及獎勵分潤機制。
+        </div>`;
+    }
+
+    document.getElementById('resultName').innerText = `📊 ${name} 的專屬精準評估報告`;
+    document.getElementById('resultDetails').innerHTML = planHTML;
+    document.getElementById('resultBox').style.display = 'block';
+    document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // --- 自動背景提交資料到 Google 表單 ---
+  function submitToGoogleForm() {
+    const name = document.getElementById('name').value;
+    const phone = document.getElementById('phone').value;
+    const social = document.getElementById('social').value;
+
+    if(!name || !phone || !social) {
+      alert('請填寫完整聯絡資訊！');
+      return;
+    }
+
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.innerText = "資料傳送中...";
+    submitBtn.disabled = true;
+
+    // 動態建立表單向 Google Form 提交
+    const tempForm = document.createElement('form');
+    tempForm.action = "https://docs.google.com/forms/d/e/1FAIpQLSf7Bk2UpUhV5oDZXcnA0SOPBp0tHoErFBjKeCCl9Ugi46dG7g/formResponse";
+    tempForm.method = "POST";
+    tempForm.target = "hidden_iframe";
+
+    function addField(entryName, value) {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = entryName;
+      input.value = value;
+      tempForm.appendChild(input);
+    }
+
+    // 基礎資料
+    addField('entry.1715277327', name);
+    addField('entry.466955268', phone);
+    addField('entry.7541790', social);
+
+    // 勾選項（根據各大類 entry ID 填入）
+    document.querySelectorAll('input[name="cond_h"]:checked').forEach(cb => addField('entry.2116643530', cb.value));
+    document.querySelectorAll('input[name="cond_s"]:checked').forEach(cb => addField('entry.235178965', cb.value));
+    document.querySelectorAll('input[name="cond_b"]:checked').forEach(cb => addField('entry.509897867', cb.value));
+    document.querySelectorAll('input[name="cond_w"]:checked').forEach(cb => addField('entry.1598406639', cb.value));
+
+    document.body.appendChild(tempForm);
+    tempForm.submit();
+    document.body.removeChild(tempForm);
+
+    setTimeout(() => {
+      alert('資料已成功送出！將由專人為您服務。');
+      submitBtn.innerText = "已成功送出";
+    }, 1200);
+  }
+</script>
+
+</body>
+</html>
